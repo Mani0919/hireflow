@@ -1,0 +1,209 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  RECRUITER
+  CANDIDATE
+}
+
+enum employmentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  name               String
+  email              String              @unique
+  password           String
+  isActive           Boolean             @default(true)
+  role               Role                @default(CANDIDATE)
+  isVerified         Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  otp                OTP?
+  company            Company[]
+  Jobs               Job[]
+  profile            CandidateProfile?
+  interviews         Interview[]
+  interview_feedback InterviewFeedback[]
+  Notifications      Notification[]
+}
+
+model OTP {
+  id Int @id @default(autoincrement())
+
+  code      String
+  expiresAt DateTime
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model Company {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  sector      String
+  location    String
+  createdById Int
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updateAt    DateTime @updatedAt
+  jobs        Job[]
+}
+
+model Job {
+  id             Int            @id @default(autoincrement())
+  title          String
+  description    String
+  location       String
+  employmentType employmentType
+  status         JobStatus      @default(DRAFT)
+  companyId      Int
+  company        Company        @relation(fields: [companyId], references: [id])
+  createdById    Int
+  CreatedUser    User           @relation(fields: [createdById], references: [id])
+  createdAt      DateTime       @default(now())
+  updateddAt     DateTime       @updatedAt
+  applicatios    Application[]
+}
+
+model CandidateProfile {
+  id           Int                   @id @default(autoincrement())
+  userId       Int                   @unique
+  user         User                  @relation(fields: [userId], references: [id])
+  phone        String
+  resume       String?
+  skills       String[]
+  experience   CandidateExperience[]
+  education    CandidateEducation[]
+  portfolio    String?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  applications Application[]
+}
+
+model CandidateExperience {
+  id          Int              @id @default(autoincrement())
+  companyName String
+  role        String
+  startDate   DateTime
+  endDate     DateTime?
+  profileId   Int
+  profile     CandidateProfile @relation(fields: [profileId], references: [id])
+}
+
+model CandidateEducation {
+  id             Int              @id @default(autoincrement())
+  instituteName  String
+  specialization String
+  startDate      DateTime
+  endDate        DateTime?
+  yearOfPassout  Int
+  profileId      Int
+  profile        CandidateProfile @relation(fields: [profileId], references: [id])
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  INTERVIEW
+  SELECTED
+}
+
+model Application {
+  id                 Int               @id @default(autoincrement())
+  candidateProfileId Int
+  candidate          CandidateProfile  @relation(fields: [candidateProfileId], references: [id])
+  jobId              Int
+  job                Job               @relation(fields: [jobId], references: [id])
+  status             ApplicationStatus @default(APPLIED)
+  appliedAt          DateTime          @default(now())
+  interviews         Interview[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@unique([candidateProfileId, jobId])
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  REJECTED
+}
+
+model Interview {
+  id            Int         @id @default(autoincrement())
+  applicationId Int
+  application   Application @relation(fields: [applicationId], references: [id])
+  interviewerId Int
+  interviewer   User        @relation(fields: [interviewerId], references: [id])
+
+  scheduledAt        DateTime
+  duration           String
+  meetingUrl         String
+  status             InterviewStatus    @default(SCHEDULED)
+  interview_feedback InterviewFeedback?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+}
+
+enum Recommendation {
+  STRONG_YES
+  YES
+  MAYBE
+  NO
+  STRONG_NO
+}
+
+model InterviewFeedback {
+  id                 Int            @id @default(autoincrement())
+  interviewId        Int            @unique
+  interview          Interview      @relation(fields: [interviewId], references: [id])
+  interviewerId      Int
+  interviewer        User           @relation(fields: [interviewerId], references: [id])
+  rating             Float
+  technicalScore     Float
+  communicationScore Float
+  comments           String
+  recommendation     Recommendation
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  type      String
+  title     String
+  message   String
+  isRead    Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

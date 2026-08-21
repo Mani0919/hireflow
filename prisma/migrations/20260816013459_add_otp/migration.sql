@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "OTP" ALTER COLUMN "code" SET DATA TYPE TEXT;
