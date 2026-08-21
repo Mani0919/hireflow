@@ -16,6 +16,7 @@ export type RegisterInput = {
 export type LoginInput = {
   email: string;
   password: string;
+  fcm_token?: string;
 };
 
 export type VerifyOtpInput = {
@@ -25,4 +26,12 @@ export type VerifyOtpInput = {
 
 export type ResendOtpInput = {
   email: string;
+};
+
+export type ForgotPasswordInput = {
+  email: string;
+};
+
+export type ChangePasswordInput = {
+  password: string;
 };

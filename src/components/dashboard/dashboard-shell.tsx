@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import type { DashboardUser } from "@/features/dashboard/dashboard-api";
 import { DASHBOARD_TOKEN_KEY } from "@/features/dashboard/dashboard-api";
+import NotificationCenter from "@/features/notifications/notification-center";
 
 type DashboardShellProps = {
   user: DashboardUser;
@@ -40,7 +41,7 @@ export default function DashboardShell({ user, title, subtitle, nav, children }:
       <main className="dashboard-main">
         <header className="dashboard-header">
           <div><p>Workspace</p><h1>{title}</h1><span>{subtitle}</span></div>
-          <div className="dashboard-role">{user.role}</div>
+          <div className="dashboard-header-actions"><NotificationCenter /><div className="dashboard-role">{user.role}</div></div>
         </header>
         {children}
       </main>

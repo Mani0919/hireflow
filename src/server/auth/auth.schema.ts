@@ -1,5 +1,7 @@
 import { ApiError } from "@/server/errors/api-error";
 import type {
+  ChangePasswordInput,
+  ForgotPasswordInput,
   LoginInput,
   RegisterInput,
   ResendOtpInput,
@@ -18,6 +20,14 @@ function requiredString(body: Record<string, unknown>, field: string): string {
   const value = body[field];
   if (typeof value !== "string" || !value.trim()) {
     throw new ApiError(400, `${field} is required`);
+  }
+  return value.trim();
+}
+
+function optionalString(value: unknown, field: string): string | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value !== "string" || !value.trim()) {
+    throw new ApiError(400, `${field} is invalid`);
   }
   return value.trim();
 }
@@ -45,6 +55,21 @@ export function parseLoginInput(value: unknown): LoginInput {
   return {
     email: requiredString(body, "email").toLowerCase(),
     password: requiredString(body, "password"),
+    fcm_token: optionalString(body.fcm_token, "fcm_token"),
+  };
+}
+
+export function parseforgotpasswordInput(value: unknown): ForgotPasswordInput {
+  const body = asObject(value);
+  return {
+    email: requiredString(body, "email").toLowerCase()
+  };
+}
+
+export function parsechangepassword(value: unknown): ChangePasswordInput {
+  const body = asObject(value);
+  return {
+    password: requiredString(body, "password")
   };
 }
 

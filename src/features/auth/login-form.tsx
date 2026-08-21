@@ -1,10 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import FormMessage from "@/components/auth/form-message";
 import FormField from "@/components/ui/form-field";
 import SubmitButton from "@/components/ui/submit-button";
+import {
+  FCM_TOKEN_STORAGE_KEY,
+  requestNotificationToken,
+} from "@/features/notifications/notification-client";
 import { postAuth, saveAuthToken } from "./auth-api";
 
 type LoginResponse = {
@@ -17,6 +21,16 @@ export default function LoginForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string }>();
+  const [fcm_token, setFcmtoken] = useState("")
+
+  useEffect(() => {
+    async function fun() {
+      const token = await requestNotificationToken()
+      console.log("fcm:token", token)
+      setFcmtoken(token)
+    }
+    fun()
+  }, [])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,9 +40,12 @@ export default function LoginForm() {
     const form = new FormData(event.currentTarget);
 
     try {
+
+
       const response = await postAuth<LoginResponse>("/api/auth/login", {
         email: form.get("email"),
         password: form.get("password"),
+        fcm_token: fcm_token,
       });
       saveAuthToken(response.token);
       setMessage({ type: "success", text: "Welcome back. You’re signed in." });
