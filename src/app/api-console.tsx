@@ -56,7 +56,22 @@ function tokenFromResponse(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
 
   const response = body as Record<string, unknown>;
-  return typeof response.token === "string" ? response.token : null;
+  if (typeof response.token === "string") return response.token;
+
+  if (response.data && typeof response.data === "object") {
+    const data = response.data as Record<string, unknown>;
+    if (typeof data.token === "string") return data.token;
+  }
+
+  return null;
+}
+
+function requestPath(value: string) {
+  try {
+    return new URL(value, window.location.origin).pathname.replace(/\/$/, "");
+  } catch {
+    return value.split("?")[0].replace(/\/$/, "");
+  }
 }
 
 export default function ApiConsole({ endpoints }: { endpoints: ApiEndpoint[] }) {
@@ -149,9 +164,13 @@ export default function ApiConsole({ endpoints }: { endpoints: ApiEndpoint[] }) 
         // Keep non-JSON responses readable.
       }
 
-      if (response.ok && selected.url === "/api/auth/login") {
+      if (response.ok && requestPath(requestUrl) === "/api/auth/login") {
         const loginToken = tokenFromResponse(responseBody);
-        if (loginToken) saveToken(loginToken);
+        if (loginToken) {
+          saveToken(loginToken);
+        } else {
+          setClientError("Login succeeded, but no JWT token was found in the response");
+        }
       }
 
       setResult({

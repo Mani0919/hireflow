@@ -66,20 +66,6 @@ function employmentType(value: unknown): EmploymentType {
   throw new ApiError(400, "employmentType is invalid");
 }
 
-type jobStatus = "DRAFT" | "OPEN" | "CLOSED"
-
-function jobstatuses(value: unknown): jobStatus {
-  if (
-    value === "DRAFT" ||
-    value === "OPEN" ||
-    value === "CLOSED"
-  ) {
-    return value;
-  }
-
-  throw new ApiError(400, "status is invalid");
-}
-
 function jobStatus(value: unknown): JobStatus {
   if (value === "DRAFT" || value === "OPEN" || value === "CLOSED") {
     return value;
@@ -135,17 +121,8 @@ export function parseJobId(value: string): number {
   return positiveInteger(value, "job id");
 }
 
-export function parseUpdateJobStatus(value: unknown) {
+export function parseUpdateJobStatus(value: unknown): JobStatus {
   const body = asObject(value)
-
-  console.log("body",body)
-
-  if(!body.status)
-  {
-    throw new ApiError(400,"Status is required")
-  }
-
-  if (body.status !== undefined) {
-    return jobstatuses(body.status)
-  }
+  if (body.status === undefined) throw new ApiError(400, "Status is required");
+  return jobStatus(body.status);
 }

@@ -9,10 +9,24 @@ import { authorize } from "@/server/guards/authorize";
 
 export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url)
+    const page = Math.max(1, Number(searchParams.get("page")) || 1);
+    const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit")) || 10));
+    const search = searchParams.get("search") ?? "";
+    const skip = (page - 1) * limit;
     const user = authenticate(req);
     authorize(user, "ADMIN", "RECRUITER");
-    const companies = await listCompanies();
-    return Response.json({ success: true, data: companies });
+    const { list, count } = await listCompanies(limit, search, skip);
+    return Response.json({
+      success: true,
+      data: list,
+      pagination: {
+        page,
+        limit,
+        total: count,
+        totalPages: Math.ceil(count / limit),
+      },
+    });
   } catch (error) {
     return handleApiError(error);
   }

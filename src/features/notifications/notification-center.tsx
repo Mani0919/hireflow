@@ -10,6 +10,15 @@ import {
 
 type NotificationItem = { id: string; title: string; body: string; receivedAt: Date };
 
+type ServiceWorkerNotificationMessage = {
+  type: "FCM_BACKGROUND_MESSAGE";
+  payload?: {
+    messageId?: string;
+    notification?: { title?: string; body?: string };
+    data?: Record<string, string>;
+  };
+};
+
 export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const [supported, setSupported] = useState<boolean>();
@@ -21,20 +30,45 @@ export default function NotificationCenter() {
 
   useEffect(() => {
     let unsubscribe: Unsubscribe | undefined;
+
+    function addNotification(payload: ServiceWorkerNotificationMessage["payload"]) {
+      if (!payload) return;
+      const title = payload.notification?.title ?? payload.data?.title ?? "New notification";
+      const body = payload.notification?.body ?? payload.data?.body ?? "You have a new update.";
+
+      console.log("[FCM] Notification received in browser:", payload);
+      setItems((current) => [{
+        id: payload.messageId ?? crypto.randomUUID(),
+        title,
+        body,
+        receivedAt: new Date(),
+      }, ...current].slice(0, 10));
+
+      if (Notification.permission === "granted" && document.visibilityState === "visible") {
+        new Notification(title, { body, icon: "/favicon.ico" });
+      }
+    }
+
+    function handleServiceWorkerMessage(event: MessageEvent<ServiceWorkerNotificationMessage>) {
+      if (event.data?.type !== "FCM_BACKGROUND_MESSAGE") return;
+      console.log("[FCM] Message forwarded by service worker:", event.data.payload);
+      addNotification(event.data.payload);
+    }
+
+    navigator.serviceWorker?.addEventListener("message", handleServiceWorkerMessage);
     notificationSupport().then((value) => {
       setSupported(value);
       if (!value) return;
       setPermission(Notification.permission);
       return listenForForegroundNotifications((payload) => {
-        setItems((current) => [{
-          id: payload.messageId ?? crypto.randomUUID(),
-          title: payload.notification?.title ?? String(payload.data?.title ?? "New notification"),
-          body: payload.notification?.body ?? String(payload.data?.body ?? "You have a new update."),
-          receivedAt: new Date(),
-        }, ...current].slice(0, 10));
+        console.log("[FCM] Foreground message:", payload);
+        addNotification(payload);
       });
     }).then((stop) => { unsubscribe = stop; }).catch(() => setSupported(false));
-    return () => unsubscribe?.();
+    return () => {
+      unsubscribe?.();
+      navigator.serviceWorker?.removeEventListener("message", handleServiceWorkerMessage);
+    };
   }, []);
 
   useEffect(() => {

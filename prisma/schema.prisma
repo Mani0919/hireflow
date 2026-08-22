@@ -72,6 +72,9 @@ model Company {
   createdAt   DateTime @default(now())
   updateAt    DateTime @updatedAt
   jobs        Job[]
+
+  @@index([createdById])
+  @@index([createdAt(sort: Desc)])
 }
 
 model Job {
@@ -88,6 +91,10 @@ model Job {
   createdAt      DateTime       @default(now())
   updateddAt     DateTime       @updatedAt
   applicatios    Application[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([companyId])
+  @@index([createdById])
 }
 
 model CandidateProfile {
@@ -113,6 +120,8 @@ model CandidateExperience {
   endDate     DateTime?
   profileId   Int
   profile     CandidateProfile @relation(fields: [profileId], references: [id])
+
+  @@index([profileId, startDate(sort: Desc)])
 }
 
 model CandidateEducation {
@@ -124,6 +133,8 @@ model CandidateEducation {
   yearOfPassout  Int
   profileId      Int
   profile        CandidateProfile @relation(fields: [profileId], references: [id])
+
+  @@index([profileId, startDate(sort: Desc)])
 }
 
 enum ApplicationStatus {
@@ -147,6 +158,9 @@ model Application {
   updatedAt          DateTime          @updatedAt
 
   @@unique([candidateProfileId, jobId])
+  @@index([candidateProfileId, appliedAt(sort: Desc)])
+  @@index([jobId, appliedAt(sort: Desc)])
+  @@index([status, appliedAt(sort: Desc)])
 }
 
 enum InterviewStatus {
@@ -171,6 +185,10 @@ model Interview {
   interview_feedback InterviewFeedback?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
+
+  @@index([applicationId, scheduledAt])
+  @@index([interviewerId, scheduledAt])
+  @@index([status, scheduledAt])
 }
 
 enum Recommendation {
@@ -194,6 +212,8 @@ model InterviewFeedback {
   recommendation     Recommendation
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
+
+  @@index([interviewerId])
 }
 
 model Notification {
@@ -206,4 +226,6 @@ model Notification {
   isRead    Boolean
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
 }

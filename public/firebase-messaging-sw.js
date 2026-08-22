@@ -13,7 +13,27 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+// Inspect this log from DevTools → Application → Service Workers → Inspect.
+self.addEventListener("push", (event) => {
+  let payload = null;
+  try {
+    payload = event.data?.json() ?? null;
+  } catch {
+    payload = event.data?.text() ?? null;
+  }
+  console.log("[FCM SW] Raw push event:", payload);
+});
+
 messaging.onBackgroundMessage((payload) => {
+  console.log("[FCM SW] Background message:", payload);
+
+  self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+    windowClients.forEach((client) => {
+      client.postMessage({ type: "FCM_BACKGROUND_MESSAGE", payload });
+    });
+  });
+
+  // Firebase displays notification payloads automatically in the background.
   if (payload.notification) return;
 
   const title = payload.data?.title || "Jobspace update";
