@@ -42,6 +42,7 @@ model User {
   isVerified         Boolean             @default(false)
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
+  fcmToken String @default("")
   otp                OTP?
   company            Company[]
   Jobs               Job[]
@@ -223,7 +224,7 @@ model Notification {
   type      String
   title     String
   message   String
-  isRead    Boolean
+  isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -45,7 +45,7 @@ export default function LoginForm() {
       const response = await postAuth<LoginResponse>("/api/auth/login", {
         email: form.get("email"),
         password: form.get("password"),
-        fcm_token: fcm_token,
+        fcmToken: fcm_token,
       });
       saveAuthToken(response.token);
       setMessage({ type: "success", text: "Welcome back. You’re signed in." });

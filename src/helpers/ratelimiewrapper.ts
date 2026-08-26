@@ -3,12 +3,14 @@ import { getClientIp } from "./getclientip"
 
 
 export function withRateLimit(
-    handler: (req: Request, ...args: any[]) => Promise<Response>
+    handler: (req: Request, ...args: any[]) => Promise<Response>,
+    limit?:number,
+    windowSeconds?:number
 ) {
 
     return async (req: Request, ...args: any[]) => {
         const ip = getClientIp(req)
-        const result = await rateLimit(ip, 100, 60)
+        const result = await rateLimit(ip, limit??100, windowSeconds??60)
         if (!result.success) {
             return Response.json(
                 {

@@ -75,6 +75,7 @@ export async function register(input: RegisterInput) {
 }
 
 export async function login(input: LoginInput) {
+  console.log("fcm",input.fcmToken)
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user) {
     throw new ApiError(401, "User not foun");
@@ -90,6 +91,14 @@ export async function login(input: LoginInput) {
     );
   }
   if (!user.isActive) throw new ApiError(403, "Verify your email before logging in");
+
+  await prisma.user.update({
+    where: {
+      id: user.id
+    }, data: {
+      fcmToken: input.fcmToken
+    }
+  })
 
   return { user: withoutPassword(user), token: createToken(user) };
 }
@@ -214,6 +223,6 @@ export async function changePassword(userId: number, input: ChangePasswordInput)
     }
   })
   return {
-    message:"password updated"
+    message: "password updated"
   }
 }

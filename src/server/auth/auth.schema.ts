@@ -55,7 +55,7 @@ export function parseLoginInput(value: unknown): LoginInput {
   return {
     email: requiredString(body, "email").toLowerCase(),
     password: requiredString(body, "password"),
-    fcm_token: optionalString(body.fcm_token, "fcm_token"),
+    fcmToken: optionalString(body.fcmToken, "fcmToken"),
   };
 }
 
