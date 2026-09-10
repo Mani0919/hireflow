@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const skip = (page - 1) * limit;
     const user = authenticate(req);
     authorize(user, "ADMIN", "RECRUITER");
-    const { list, count } = await listCompanies(limit, search, skip);
+    const { list, count } = await listCompanies(limit, search, skip, user);
     return Response.json({
       success: true,
       data: list,

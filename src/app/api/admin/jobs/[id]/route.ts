@@ -34,8 +34,9 @@ export async function GET(req:Request,{params}:JobContext){
 export async function DELETE(req:Request,{params}:JobContext)
 {
     try {
-         requireAdmin(req,["ADMIN"])
-         const job= await deleteJob(parseJobId(((await params).id)))
+         const user = authenticate(req)
+         authorize(user,"ADMIN")
+         const job= await deleteJob(parseJobId(((await params).id)), user)
         return Response.json({
             success:true,
             data:job
@@ -48,8 +49,9 @@ export async function DELETE(req:Request,{params}:JobContext)
 export async function PUT(req:Request,{params}:JobContext)
 {
     try {
-        requireAdmin(req,["ADMIN","RECRUITER"])
-        const updatedjob=await UpdateJob(parseUpdateJob((await req.json())),(await params).id)
+        const user = authenticate(req)
+        authorize(user,"ADMIN","RECRUITER")
+        const updatedjob=await UpdateJob(parseUpdateJob((await req.json())),(await params).id, user)
         return Response.json({
             sucess:true,
             message:"Job updated successfully",
@@ -63,8 +65,9 @@ export async function PUT(req:Request,{params}:JobContext)
 export async function PATCH(req:Request,{params}:JobContext)
 {
     try {
-         requireAdmin(req,["ADMIN","RECRUITER"])
-         const updatesStatus=await UpdateJobStatus(parseUpdateJobStatus((await req.json())),Number((await params).id))
+         const user = authenticate(req)
+         authorize(user,"ADMIN","RECRUITER")
+         const updatesStatus=await UpdateJobStatus(parseUpdateJobStatus((await req.json())),Number((await params).id), user)
          return Response.json({
             success:true,
             data:updatesStatus

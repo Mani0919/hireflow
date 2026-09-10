@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "../errors/api-error";
+import type { AuthUser } from "../auth/auth.types";
 import type { Prisma } from "@/generated/prisma/client";
 import type {
     CreateJobInput,
@@ -18,9 +19,11 @@ export async function GetJobs(
     skip: number,
     search: string,
     status?: JobStatus,
+    user?: AuthUser,
 ) {
     const normalizedSearch = search.trim();
     const where: Prisma.JobWhereInput = {
+        ...(user && user.role !== "ADMIN" && { createdById: user.userId }),
         ...(status && { status }),
         ...(normalizedSearch && {
             OR: [
@@ -71,11 +74,9 @@ export async function GetJobs(
     return { list, count };
 }
 
-export async function getJob(id: number) {
+export async function getJob(id: number, user?: AuthUser) {
     const job = await prisma.job.findUnique({
-        where: {
-            id: id
-        },
+        where: { id: id, ...(user && user.role !== "ADMIN" && { createdById: user.userId }) },
         include: {
             company: true,
             CreatedUser: true
@@ -88,8 +89,8 @@ export async function getJob(id: number) {
     return job
 }
 
-export async function deleteJob(id: number) {
-    await getJob(id)
+export async function deleteJob(id: number, user?: AuthUser) {
+    await getJob(id, user)
     return await prisma.job.delete({
         where: {
             id: id
@@ -97,8 +98,8 @@ export async function deleteJob(id: number) {
     })
 }
 
-export async function UpdateJob(payload: UpdateJobInput, id: number | string) {
-    await getJob(Number(id))
+export async function UpdateJob(payload: UpdateJobInput, id: number | string, user?: AuthUser) {
+    await getJob(Number(id), user)
     return prisma.job.update({
         where: {
             id: Number(id)
@@ -107,8 +108,8 @@ export async function UpdateJob(payload: UpdateJobInput, id: number | string) {
     })
 }
 
-export async function UpdateJobStatus(status: JobStatus, id: number) {
-    await getJob(id)
+export async function UpdateJobStatus(status: JobStatus, id: number, user?: AuthUser) {
+    await getJob(id, user)
     return prisma.job.update({
         where: {
             id: id

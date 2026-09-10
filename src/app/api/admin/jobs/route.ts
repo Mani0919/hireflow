@@ -13,9 +13,18 @@ function isJobStatus(value: string): value is JobStatus {
 
 export async function GET(req: Request) {
     try {
+        const user = authenticate(req);
+        authorize(user, "ADMIN", "RECRUITER",
+            "CANDIDATE"
+        );
         const { searchParams } = new URL(req.url)
-        const page = Math.max(1, Number(searchParams.get("page") || 1))
-        const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 10)))
+        const pageValue = Number(searchParams.get("page") || 1)
+        const limitValue = Number(searchParams.get("limit") || 10)
+        if (!Number.isInteger(pageValue) || pageValue < 1 || !Number.isInteger(limitValue) || limitValue < 1) {
+            throw new ApiError(400, "Invalid pagination parameters")
+        }
+        const page = pageValue
+        const limit = Math.min(100, limitValue)
         const search = searchParams.get("search") ?? ""
         const status = searchParams.get("status")
         const skip = (page - 1) * limit
@@ -26,7 +35,7 @@ export async function GET(req: Request) {
             }
             statusValue = status;
         }
-        const { list, count } = await GetJobs(limit, skip, search, statusValue)
+        const { list, count } = await GetJobs(limit, skip, search, statusValue, user)
         return Response.json({
             success: true,
             data: list,
@@ -49,7 +58,7 @@ export async function POST(req: Request) {
         const input = parseCreateJob(await req.json(), user.userId)
         const job = await CreateJob(input)
         return Response.json({
-            sucees: true,
+            success: true,
             data: job
         })
     } catch (error) {

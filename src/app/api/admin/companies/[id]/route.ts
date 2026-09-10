@@ -16,12 +16,13 @@ type CompanyContext = { params: Promise<{ id: string }> };
 function requireAdmin(req: Request) {
   const user = authenticate(req);
   authorize(user, "ADMIN", "RECRUITER");
+  return user;
 }
 
 export async function GET(req: Request, { params }: CompanyContext) {
   try {
-    requireAdmin(req);
-    const company = await getCompany(parseCompanyId((await params).id));
+    const user = requireAdmin(req);
+    const company = await getCompany(parseCompanyId((await params).id), user);
     return Response.json({ success: true, data: company });
   } catch (error) {
     return handleApiError(error);
@@ -30,10 +31,10 @@ export async function GET(req: Request, { params }: CompanyContext) {
 
 export async function PATCH(req: Request, { params }: CompanyContext) {
   try {
-    requireAdmin(req);
+    const user = requireAdmin(req);
     const id = parseCompanyId((await params).id);
     const input = parseUpdateCompany(await req.json());
-    const company = await updateCompany(id, input);
+    const company = await updateCompany(id, input, user);
     return Response.json({ success: true, data: company });
   } catch (error) {
     return handleApiError(error);
@@ -42,8 +43,8 @@ export async function PATCH(req: Request, { params }: CompanyContext) {
 
 export async function DELETE(req: Request, { params }: CompanyContext) {
   try {
-    requireAdmin(req);
-    const company = await deleteCompany(parseCompanyId((await params).id));
+    const user = requireAdmin(req);
+    const company = await deleteCompany(parseCompanyId((await params).id), user);
     return Response.json({ success: true, data: company });
   } catch (error) {
     return handleApiError(error);

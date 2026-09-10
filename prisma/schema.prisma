@@ -230,3 +230,14 @@ model Notification {
 
   @@index([userId, isRead, createdAt(sort: Desc)])
 }
+
+
+model outBox {
+  id Int @id @default(autoincrement())
+  type String 
+  payload  Json
+  processed Boolean @default(false)
+  processedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

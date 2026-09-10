@@ -1,9 +1,9 @@
 
 export type CreateNotification={
       userId: number,
-    type: String,
-    title: String,
-    message: String
+    type: string,
+    title: string,
+    message: string
 }
 
 

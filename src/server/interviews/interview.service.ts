@@ -12,17 +12,18 @@ import type {
   CreateFeedbackInput,
   UpdateFeedbackInput,
 } from "./interview.schema";
+import { addNotificationJob } from "../notifications/notification.queue";
 
 const interviewInclude = {
   interviewer: {
-    select: { id: true, name: true, email: true, role: true },
+    select: { id: true, name: true, email: true, role: true, },
   },
   application: {
     include: {
       job: { include: { company: true } },
       candidate: {
         include: {
-          user: { select: { id: true, name: true, email: true, role: true } },
+          user: { select: { id: true, name: true, email: true, role: true, fcmToken: true } },
         },
       },
     },
@@ -52,10 +53,12 @@ export async function createInterview(input: CreateInterviewInput, user: AuthUse
       data: { status: "INTERVIEW" },
     });
 
-    return tx.interview.create({
+    const interview = await tx.interview.create({
       data: input,
       include: interviewInclude,
     });
+
+    return interview;
   });
 
   const candidate = interview.application.candidate.user;
@@ -66,6 +69,15 @@ export async function createInterview(input: CreateInterviewInput, user: AuthUse
     scheduledAt: interview.scheduledAt.toISOString(),
     meetingUrl: interview.meetingUrl,
   });
+
+  await addNotificationJob({
+    userId: candidate.id,
+    title: "Interview Scheduled",
+    message: "Your interview has been scheduled",
+    fcmToken: candidate.fcmToken,
+  });
+
+
 
   return interview;
 }
@@ -177,12 +189,11 @@ export async function createFeedback(
   })
 }
 
-export async function getFeedback(id: number) {
+export async function getFeedback(id: number, user?: AuthUser) {
+  if (user) await getAdminInterview(id, user);
   return prisma.interviewFeedback.findUnique({
-    where: {
-      interviewId: id
-    }
-    , include: {
+    where: { interviewId: id },
+    include: {
       interviewer: {
         select: {
           name: true,

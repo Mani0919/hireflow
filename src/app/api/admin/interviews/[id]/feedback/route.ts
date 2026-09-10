@@ -4,9 +4,10 @@ import { authorize } from "@/server/guards/authorize";
 import { parseCreateFeedback, parseId } from "@/server/interviews/interview.schema";
 import { createFeedback, getFeedback } from "@/server/interviews/interview.service";
 
+type FeedbackContext = { params: Promise<{ id: string }> };
 
 
-export async function POST(req: Request, { params }: any) {
+export async function POST(req: Request, { params }: FeedbackContext) {
     try {
         const user = authenticate(req);
         authorize(user, "ADMIN", "RECRUITER");
@@ -24,12 +25,12 @@ export async function POST(req: Request, { params }: any) {
     }
 }
 
-export async function GET(req: Request, { params }: any) {
+export async function GET(req: Request, { params }: FeedbackContext) {
     try {
         const user = authenticate(req);
         authorize(user, "ADMIN", "RECRUITER");
         const id = await parseId((await params).id)
-        const feedback = await getFeedback(id)
+        const feedback = await getFeedback(id, user)
         return Response.json({
             success: true,
             data: feedback

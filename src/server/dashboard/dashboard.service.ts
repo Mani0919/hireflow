@@ -1,7 +1,13 @@
 import { prisma } from "@/lib/prisma"
+import { getCache, setCache, } from "../redis/redis-cache";
 
 
 export async function DashBoard() {
+
+    const cacheDate=await getCache("dashboard")
+    if(cacheDate) {
+        return cacheDate
+    }
     const [
         totalusers,
         totalcompanies,
@@ -30,6 +36,14 @@ export async function DashBoard() {
             }
         })
     ]);
+
+    await setCache("dashboard",{
+        totalusers,
+        totalcompanies,
+        totaljobs,
+        totalapplications,
+        lastestuser
+    },60)
 
     return {
         totalusers,

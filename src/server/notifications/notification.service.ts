@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import type { CreateNotification } from "./notification.types";
 
 
-export async function CreateNotificationApi(payload:any)
+export async function CreateNotificationApi(payload: CreateNotification)
 {
     return await prisma.notification.create({
         data:{
