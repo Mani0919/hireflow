@@ -43,3 +43,10 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+dump.rdb
+.claude/
+.windsurf/
+.agents/
+AGENTS.md
+CLAUDE.md
+skills-lock.json
